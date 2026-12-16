@@ -1,114 +1,149 @@
 <script>
-	export let data
+	import Picture from '#lib/Picture.svelte'
 
-	let fullScreen = false
-	const toggle = () => (fullScreen = !fullScreen)
-	const isEscape = (e) => {
-		if (fullScreen && e.code === 27) fullScreen = !fullScreen
+	/** @type {{ images: import('../app.d.ts').Picture[], title: string }} */
+	let { images, title } = $props()
+
+	/** @type {HTMLDialogElement | undefined} */
+	let dialog = $state()
+	/** @type {number | null} */
+	let current = $state(null)
+
+	/** @param {number} index */
+	const label = (index) => `${title}, visuel ${index + 1} sur ${images.length}`
+
+	/** @param {number} index */
+	function open(index) {
+		current = index
+		dialog?.showModal()
 	}
-	$: id = 0
+
+	/** @param {number} step */
+	function move(step) {
+		if (current === null) return
+		current = (current + step + images.length) % images.length
+	}
+
+	/** @param {KeyboardEvent} event */
+	function onkeydown(event) {
+		if (event.key === 'ArrowLeft') move(-1)
+		if (event.key === 'ArrowRight') move(1)
+	}
 </script>
 
-<div class="gallery">
-	{#each data as img, i}
-		<picture>
-			{#each Object.entries(img.sources) as [format, images]}
-				<source
-					srcset={images
-						.filter((d) => d.w !== 1000)
-						.map((d) => `${d.src}  ${d.w === 400 ? '1x' : '2x'}`)
-						.join(', ')}
-					type={'image/' + format}
-					alt="Aperçu visuel du projet {data.title}"
-					width="400"
-					height={Math.round((img.fallback.h * 400) / img.fallback.w)}
+<ul class="gallery">
+	{#each images as image, i (image.img.src)}
+		<li style:--ratio={image.img.w / image.img.h} style:--width="{image.img.w}px">
+			<button type="button" onclick={() => open(i)} aria-label="Agrandir : {label(i)}">
+				<Picture
+					picture={image}
+					alt={label(i)}
+					sizes="(min-width: 700px) {Math.round((image.img.w / image.img.h) * 320)}px, 100vw"
+					loading={i < 2 ? 'eager' : 'lazy'}
 				/>
-			{/each}
-			<img
-				on:click={toggle}
-				on:keypress={toggle}
-				on:click={() => (id = i)}
-				on:keypress={() => (id = i)}
-				src={img.fallback.src}
-				alt="Aperçu visuel du projet"
-				width={img.fallback.w}
-				height={img.fallback.h}
-			/>
-		</picture>
+			</button>
+		</li>
 	{/each}
-</div>
+</ul>
 
-<svelte:window on:keyup={isEscape} />
-{#if fullScreen}
-	<div id="fullScreen" on:click={toggle} on:keypress={toggle}>
-		<picture class="imgFull">
-			{#each Object.entries(data[id].sources) as [format, images], i}
-				<source
-					srcset={images
-						.filter((d) => d.w === 1000)
-						.map((d) => `${d.src}  ${d.w}w`)
-						.join(', ')}
-					type={'image/' + format}
-					alt="Aperçu visuel du projet"
-					width={data[id].fallback.w}
-					height={data[id].fallback.h}
-				/>
-			{/each}
-			<img
-				class="large"
-				src={data[id].fallback.src}
-				alt="Aperçu visuel du projet"
-				width={data[id].fallback.w}
-				height={data[id].fallback.h}
-			/>
-		</picture>
-	</div>
-{/if}
+<dialog
+	bind:this={dialog}
+	closedby="any"
+	aria-label="Visuel agrandi"
+	{onkeydown}
+	onclose={() => (current = null)}
+>
+	{#if current !== null}
+		<button type="button" class="full" onclick={() => dialog?.close()} aria-label="Fermer">
+			{#key current}
+				<Picture picture={images[current]} alt={label(current)} sizes="100vw" />
+			{/key}
+		</button>
+		<div class="controls">
+			{#if images.length > 1}
+				<button type="button" onclick={() => move(-1)} aria-label="Visuel précédent">←</button>
+				<span aria-live="polite">{current + 1} / {images.length}</span>
+				<button type="button" onclick={() => move(1)} aria-label="Visuel suivant">→</button>
+			{/if}
+			<button type="button" onclick={() => dialog?.close()}>Fermer</button>
+		</div>
+	{/if}
+</dialog>
 
 <style>
-	/* https://codepen.io/rachelandrew/pen/QWEmPvK */
+	/* Lignes justifiées : chaque image occupe une largeur proportionnelle à son format */
 	.gallery {
-		column-count: auto;
-		column-width: 250px;
-		column-gap: 1.5rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+		list-style: none;
+		margin: 3rem 0;
+		padding: 0;
 	}
-	.gallery picture {
-		margin: 0;
-		display: grid;
-		grid-template-rows: 1fr auto;
-		margin-bottom: 1.5rem;
-		break-inside: avoid;
-		justify-items: center;
+	li {
+		flex: var(--ratio) 1 calc(var(--ratio) * 22rem);
+		max-width: min(calc(var(--ratio) * 36rem), var(--width));
 	}
-	img {
+	li button,
+	.full {
 		display: block;
-		height: auto;
 		width: 100%;
-		filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.1));
+		padding: 0;
+		border: none;
+		background: none;
 	}
-	img:hover {
+	li button {
 		cursor: zoom-in;
+		filter: drop-shadow(0 4px 4px rgb(0 0 0 / 10%));
 	}
-	img.large:hover {
-		cursor: zoom-out;
+	dialog {
+		box-sizing: border-box;
+		max-width: 100vw;
+		max-height: 100dvh;
+		padding: 1rem;
+		border: none;
+		background: none;
 	}
-	#fullScreen {
-		position: fixed;
-		top: 0px;
-		left: 0px;
-		height: 100vh;
-		width: 100vw;
-		z-index: 99;
-		background-color: rgba(255, 255, 255, 0.5);
+	dialog:modal {
+		overscroll-behavior: contain;
+	}
+	/* À l'ouverture, le focus est sur la visionneuse elle-même : pas de contour autour de tout l'écran */
+	dialog:focus-visible {
+		outline: none;
+	}
+	dialog::backdrop {
+		overflow: hidden;
+		overscroll-behavior: contain;
+		background-color: rgb(255 255 255 / 70%);
 		backdrop-filter: grayscale(0.5) blur(3px);
 	}
-	.imgFull {
-		display: grid;
-		justify-items: center;
-		padding: 1rem;
+	.full {
+		cursor: zoom-out;
 	}
-	.imgFull img {
-		max-height: calc(100vh - 2rem);
-		object-fit: contain;
+	.full :global(img) {
+		width: auto;
+		max-width: 100%;
+		max-height: calc(100dvh - 8rem);
+		margin-inline: auto;
+	}
+	.controls {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 1rem;
+		margin-top: 1rem;
+		font-family: var(--mono);
+		font-size: 1.5rem;
+	}
+	.controls button {
+		font: inherit;
+		color: inherit;
+		min-width: 4.4rem;
+		min-height: 4.4rem;
+		padding: 0 1.2rem;
+		background: white;
+		border: 1px solid rgb(0 0 0 / 25%);
+		border-radius: 0.6rem;
+		cursor: pointer;
 	}
 </style>
