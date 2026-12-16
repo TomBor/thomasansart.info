@@ -1,38 +1,29 @@
-# create-svelte
+# thomasansart.info
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/master/packages/create-svelte).
+Portfolio de Thomas Ansart : cartographie et datavisualisation. Site statique construit avec [SvelteKit](https://svelte.dev/docs/kit) et déployé par Vercel à chaque mise à jour de la branche `main`.
 
-## Creating a project
+## Développer
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```bash
-# create a new project in the current directory
-npm create svelte@latest
-
-# create a new project in my-app
-npm create svelte@latest my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Il faut Node ≥ 22.17 et [pnpm](https://pnpm.io/fr/).
 
 ```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+pnpm install
+pnpm dev      # serveur de développement
+pnpm build    # site statique dans build/
+pnpm preview  # aperçu du site construit
+pnpm check    # vérification des types
+pnpm lint     # mise en forme et règles ESLint
+pnpm format   # mise en forme automatique
 ```
 
-## Building
+## Ajouter un projet
 
-To create a production version of your app:
+1. Déposer ses images (jpg, png ou avif) dans `src/img/projects`. Les formats et tailles pour le web sont générés à la compilation.
+2. Écrire sa présentation en Markdown dans `src/md/<id>.md`.
+3. Le déclarer dans `src/lib/server/projects.js` : titre, dates, catégories, vignette et galerie.
 
-```bash
-npm run build
-```
+La page `/<id>`, le plan du site et les filtres de l'accueil se mettent à jour tout seuls.
 
-You can preview the production build with `npm run preview`.
+## Image de partage
 
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+`static/social.jpg` (1200 × 630 px) est une capture de la page d'accueil, à refaire quand les premiers projets changent.

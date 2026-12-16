@@ -1,44 +1,63 @@
 :root {
-    /* https://systemfontstack.com/ */
-    --sans-serif: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue,
-        helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
-    --mono: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace;
-    font-family: var(--sans-serif);
-    font-size: 10px;
+	/* https://systemfontstack.com/ */
+	--sans-serif:
+		-apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica,
+		Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+	--mono: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace;
+	font-family: var(--sans-serif);
+	/* 1rem = 10px, en respectant la taille de texte choisie dans le navigateur */
+	font-size: 62.5%;
+	background-color: var(--bg-html, #f0dcc8);
+}
+
+body {
+	color: rgb(0 0 0 / 90%);
+	margin: 0;
 }
 
 h1 {
-    font-size: 3.6rem;
-}
-
-h2 {
-    font-size: 2.7rem;
+	font-size: 2.7rem;
+	line-height: 1.25;
+	text-wrap: balance;
 }
 
 p,
 ul {
-    font-size: 1.8rem;
-    line-height: 2.6rem;
+	font-size: 1.8rem;
+	line-height: 2.6rem;
 }
 
 ul {
-    padding-inline-start: 3rem;
-    margin-block-start: -1rem;
+	padding-inline-start: 3rem;
+}
+
+/* L'exposant ne doit pas écarter les lignes */
+sup {
+	line-height: 0;
 }
 
 a {
-    color: inherit;
+	color: inherit;
+	text-underline-offset: 0.15em;
 }
 
 a:visited {
-    color: #333;
+	color: #333;
 }
 
-.fontmono {
-    font-family: var(--mono);
+:focus-visible {
+	outline: 3px solid #1d4ed8;
+	outline-offset: 3px;
 }
 
-body {
-    color: rbga(0 0 0 / 90%);
-    margin: 0;
+::selection {
+	background: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
 }
