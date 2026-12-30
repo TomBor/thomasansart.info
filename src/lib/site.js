@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://thomasansart.info'
 export const SITE_NAME = 'Thomas Ansart'
 export const SITE_DESCRIPTION =
-	"Cartographie et datavisualisation à l'Atelier de cartographie de Sciences Po"
+	"Cartographie et datavisualisation à l'Atelier de cartographie de Sciences Po et à titre indépendant"
 
 export const PROFILES = [
 	{ name: 'GitHub', url: 'https://github.com/TomBor' },

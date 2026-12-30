@@ -61,6 +61,7 @@
 		<a class="hide-link" href="https://www.sciencespo.fr/cartographie/">
 			à l'Atelier de cartographie de&#8239;Sciences&#8239;Po
 		</a>
+		et&nbsp;à&nbsp;titre&nbsp;indépendant
 	</p>
 	<p class="contact">
 		{#each PROFILES as { name, url } (url)}
