@@ -9,6 +9,7 @@ import ddcMonde from '#img/projects/ddc-monde-vignette.jpg?vignette'
 import drole from '#img/projects/drole-planete-5.jpg?vignette'
 import eolif from '#img/projects/eolif-1.jpg?vignette'
 import grandAtlas from '#img/projects/grand-atlas-vignette.jpg?vignette'
+import fondscartes from '#img/projects/fondscartes-1.png?vignette'
 import graticule from '#img/projects/graticule-1.png?vignette'
 import khartis from '#img/projects/khartis-1.png?vignette'
 import khartis3 from '#img/projects/khartis-v3-1.png?vignette'
@@ -46,6 +47,15 @@ import urban from '#img/projects/atlas-urbains-couv.jpg?vignette'
  * @type {(import('../../app.d.ts').ProjectCard & { date: string, gallery: string[] })[]}
  */
 const projects = [
+	{
+		id: 'fondscartes',
+		date: '2026-12-30',
+		years: '2026',
+		title: 'FondsCartes.com',
+		tags: ['Outil', 'Web', 'Code'],
+		thumbnail: fondscartes,
+		gallery: series('fondscartes', 4, 'png')
+	},
 	{
 		id: 'khartis-3',
 		date: '2026-11-25',
